@@ -1,0 +1,38 @@
+[project]
+name = "casus-arch-ai"
+version = "0.1.0"
+description = "Casus - Offline AI assistant for Arch Linux"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Guilherme Pedroza", email = "guilhermebarb0sa@proton.me" }]
+dependencies = ["requests>=2.31.0,<3.0.0", "pydantic>=2.7.0,<3.0.0"]
+
+[project.optional-dependencies]
+stt = ["faster-whisper>=1.0.0", "sounddevice>=0.4.6", "numpy>=1.26.0"]
+tts = ["piper-tts>1.2.0"]
+dev = ["pytest>=8.0.0", "ruff>=0.4.0"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/casus"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "SIM"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[project.scripts]
+casus-arch-ai = "casus_arch_ai:main"

@@ -1,0 +1,17 @@
+# Python virtual environment
+.venv/
+
+# Cache and python temp
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+
+# IDE
+.vscode/
+
+# Audio and test logs
+*.wav
+*.mp3
+*.log
