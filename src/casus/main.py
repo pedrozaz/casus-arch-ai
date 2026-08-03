@@ -2,7 +2,7 @@ import sys
 
 from casus.brain.agent import Agent
 from casus.brain.ollama_client import OllamaClient
-from casus.tools.system_info import SystemInfoTool
+from casus.tools.registry import ToolRegistry
 
 
 def main() -> None:
@@ -10,7 +10,13 @@ def main() -> None:
     print("Digite 'sair' ou 'exit' para encerrar o programa.\n")
 
     client = OllamaClient(model_name="qwen2.5:14b")
-    tools = [SystemInfoTool()]
+
+    registry = ToolRegistry()
+    registry.discover_tools()
+    tools = registry.get_all_tools()
+
+    print(f"[i] Ferramentas carregadas: {[tool.name for tool in tools]}\n")
+
     agent = Agent(ollama_client=client, tools=tools)
 
     while True:
