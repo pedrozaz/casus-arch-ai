@@ -1,13 +1,33 @@
+"""
+Casus - Assistente de voz/texto 100% local para Arch Linux.
+
+Copyright (c) 2026 Guilherme Pedroza. All Rights Reserved.
+Licenciado sob a licença MIT. Consulte o arquivo LICENSE para obter detalhes.
+
+DISCLAIMER: Esta é uma ferramenta open-source independente para automação e
+assistência de usuário no Arch Linux. Não é afiliada a nenhuma empresa ou organização.
+Use por sua conta e risco.
+"""
+
 import sys
 
 from casus.brain.agent import Agent
 from casus.brain.ollama_client import OllamaClient
 from casus.tools.registry import ToolRegistry
 
+CLI_BANNER = """
+======================================================================================
+        Casus-Arch-AI - v0.1.0 (TERMINAL CLI)
+        Copyright (c) 2026 Guilherme Pedroza. Licensed under the MIT License.
+        Local assistant for Arch Linux automation and system control.
+======================================================================================
+Digite 'sair' ou 'exit' para encerrar a sessão.
+--------------------------------------------------------------------------------------
+"""
+
 
 def main() -> None:
-    print("Casus-Arch-AI v0.1.0 (Terminal)")
-    print("Digite 'sair' ou 'exit' para encerrar o programa.\n")
+    print(CLI_BANNER)
 
     client = OllamaClient(model_name="qwen2.5:14b")
 
