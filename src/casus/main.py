@@ -13,6 +13,8 @@ import sys
 
 from casus.brain.agent import Agent
 from casus.brain.ollama_client import OllamaClient
+from casus.stt.listener import AudioListener
+from casus.stt.transcriber import Transcriber
 from casus.tools.registry import ToolRegistry
 
 CLI_BANNER = """
@@ -21,6 +23,7 @@ CLI_BANNER = """
         Copyright (c) 2026 Guilherme Pedroza. Licensed under the MIT License.
         Local assistant for Arch Linux automation and system control.
 ======================================================================================
+Digite 'modo' para alternar entre os modos de entrada de texto e voz.
 Digite 'sair' ou 'exit' para encerrar a sessão.
 --------------------------------------------------------------------------------------
 """
@@ -30,24 +33,59 @@ def main() -> None:
     print(CLI_BANNER)
 
     client = OllamaClient(model_name="qwen2.5:14b")
-
     registry = ToolRegistry()
     registry.discover_tools()
     tools = registry.get_all_tools()
-
     print(f"[i] Ferramentas carregadas: {[tool.name for tool in tools]}\n")
 
     agent = Agent(ollama_client=client, tools=tools)
 
+    transcriber = Transcriber(model_size="large-v3-turbo")
+    listener = AudioListener()
+
+    input_mode = "text"
+    print(f"\n [i] Modo inicial: [{input_mode.upper()}]. Digite 'modo' para alternar.\n")
+
     while True:
         try:
-            user_input = input("Você > ").strip()
+            user_input = ""
+
+            if input_mode == "text":
+                raw_input = input("Você (texto) > ").strip()
+                if not raw_input:
+                    continue
+
+                if raw_input.lower() == "modo":
+                    input_mode = "voice"
+                    print("\n [i] Modo alterado para: [VOZ]\n")
+                    continue
+
+                if raw_input.lower() in ["sair", "exit", "quit"]:
+                    print("\nEncerrando a sessão. Até logo, chefe!")
+                    break
+
+                user_input = raw_input
+
+            else:
+                cmd = input("Pressione ENTER para falar (ou digite 'modo'/'sair'): ").strip()
+                if cmd.lower() == "modo":
+                    input_mode = "text"
+                    print("\n [i] Modo alterado para: [TEXTO]\n")
+                    continue
+                if cmd.lower() in ["sair", "exit", "quit"]:
+                    print("\nEncerrando a sessão. Até logo, chefe!")
+                    break
+
+                audio_data = listener.listen_phrase()
+                if audio_data.size == 0:
+                    print("[!] Nenhuma fala detectada. Tente novamente.")
+                    continue
+
+                user_input = transcriber.transcribe(audio_data)
+                print(f' Transcrição: "{user_input}"')
+
             if not user_input:
                 continue
-
-            if user_input.lower() in {"sair", "exit", "quit"}:
-                print("Até logo, chefe!")
-                break
 
             print("\nCasus > ", end="", flush=True)
 
@@ -59,10 +97,10 @@ def main() -> None:
             print("\n")
 
         except KeyboardInterrupt:
-            print("\nEncerrando o programa. Até logo, chefe!")
-            sys.exit(0)
+            print("\n[!] Interrompido pelo usuário. Encerrando a sessão.")
+            break
         except Exception as e:
-            print(f"\n[x] Erro: {e}\n")
+            print(f"[!] Erro: {e}\n")
 
 
 if __name__ == "__main__":
