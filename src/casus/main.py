@@ -23,8 +23,14 @@ def main() -> None:
                 print("Até logo, chefe!")
                 break
 
-            response = agent.run(user_input)
-            print(f"\nCasus > {response}\n")
+            print("\nCasus > ", end="", flush=True)
+
+            def print_token(token: str) -> None:
+                sys.stdout.write(token)
+                sys.stdout.flush()
+
+            agent.run_stream(user_input, on_token=print_token)
+            print("\n")
 
         except KeyboardInterrupt:
             print("\nEncerrando o programa. Até logo, chefe!")
