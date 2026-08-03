@@ -1,3 +1,4 @@
+import json
 from collections.abc import Generator
 from typing import Any, cast
 
@@ -62,8 +63,6 @@ class OllamaClient:
             response.raise_for_status()
             for line in response.iter_lines():
                 if line:
-                    import json
-
                     chunk = json.loads(line.decode("utf-8"))
                     msg = chunk.get("message", {})
                     content = msg.get("content", "")

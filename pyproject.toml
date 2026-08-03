@@ -9,7 +9,14 @@ authors = [{ name = "Guilherme Pedroza", email = "guilhermebarb0sa@proton.me" }]
 dependencies = ["requests>=2.31.0,<3.0.0", "pydantic>=2.7.0,<3.0.0"]
 
 [project.optional-dependencies]
-stt = ["faster-whisper>=1.0.0", "sounddevice>=0.4.6", "numpy>=1.26.0"]
+stt = [
+  "faster-whisper>=1.0.0",
+  "sounddevice>=0.4.6",
+  "numpy>=1.26.0",
+  "onnxruntime>=1.17.0",
+  "nvidia-cublas-cu12>=12.9.2.10",
+  "nvidia-cudnn-cu12>=9.24.0.43",
+]
 tts = ["piper-tts>1.2.0"]
 dev = ["pytest>=8.0.0", "ruff>=0.4.0"]
 
