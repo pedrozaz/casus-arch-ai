@@ -25,7 +25,7 @@ class OllamaClient:
         if tools:
             payload["tools"] = [tool.to_ollama_schema() for tool in tools]
 
-        response = requests.post(self.api_url, json=payload, timeout=60)
+        response = requests.post(self.api_url, json=payload, timeout=180)
         response.raise_for_status()
         data = response.json()
         return cast(dict[str, Any], data["message"])
