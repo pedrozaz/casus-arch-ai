@@ -19,9 +19,14 @@ PIPER_HF_BASE = "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_
 class Speaker:
     """Sintetizador de voz offline configurável (Kokoro-TTS ou Piper-TTS)."""
 
-    def __init__(self, engine: str = "kokoro", voice: str = "pf_dora"):
+    def __init__(
+        self,
+        engine: str = "kokoro",
+        voice_a: str = "pm_alex",
+        voice_b: str | None = "pm_santa",
+        blend_weight: float = 0.4,
+    ):
         self.engine = engine.lower()
-        self.voice = voice
         os.makedirs(CACHE_DIR, exist_ok=True)
 
         if self.engine == "kokoro":
@@ -37,8 +42,20 @@ class Speaker:
                 print("📥 Baixando arquivo de vozes do Kokoro...")
                 urllib.request.urlretrieve(KOKORO_VOICES_URL, voices_path)
 
-            print(f"🗣️ Inicializando Kokoro-TTS ({self.voice})...")
             self._kokoro = Kokoro(model_path, voices_path)
+
+            if voice_b:
+                msg = (
+                    f"🗣️ Mesclando vozes Kokoro: {voice_a} ({blend_weight * 100:.0f}%) "
+                    f"+ {voice_b} ({(1 - blend_weight) * 100:.0f}%)..."
+                )
+                print(msg)
+                style_a = self._kokoro.get_voice_style(voice_a)
+                style_b = self._kokoro.get_voice_style(voice_b)
+                self.voice = blend_weight * style_a + (1.0 - blend_weight) * style_b
+            else:
+                print(f"🗣️ Inicializando Kokoro-TTS ({voice_a})...")
+                self.voice = voice_a
 
         elif self.engine == "piper":
             import piper
