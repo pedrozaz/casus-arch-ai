@@ -16,10 +16,11 @@ from casus.brain.ollama_client import OllamaClient
 from casus.stt.listener import AudioListener
 from casus.stt.transcriber import Transcriber
 from casus.tools.registry import ToolRegistry
+from casus.tts.speaker import Speaker
 
 CLI_BANNER = """
 ======================================================================================
-        Casus-Arch-AI - v0.1.0 (TERMINAL CLI)
+        Casus-Arch-AI - v0.3.0-dev (TERMINAL CLI + SÍNTESE DE VOZ)
         Copyright (c) 2026 Guilherme Pedroza. Licensed under the MIT License.
         Local assistant for Arch Linux automation and system control.
 ======================================================================================
@@ -42,6 +43,7 @@ def main() -> None:
 
     transcriber = Transcriber(model_size="large-v3-turbo")
     listener = AudioListener()
+    speaker = Speaker()
 
     input_mode = "text"
     print(f"\n [i] Modo inicial: [{input_mode.upper()}]. Digite 'modo' para alternar.\n")
@@ -93,8 +95,11 @@ def main() -> None:
                 sys.stdout.write(token)
                 sys.stdout.flush()
 
-            agent.run_stream(user_input, on_token=print_token)
+            response = agent.run_stream(user_input, on_token=print_token)
             print("\n")
+
+            if response:
+                speaker.speak(response)
 
         except KeyboardInterrupt:
             print("\n[!] Interrompido pelo usuário. Encerrando a sessão.")
