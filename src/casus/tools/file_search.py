@@ -20,11 +20,11 @@ class FileSearchTool(BaseTool):
         "properties": {
             "query": {
                 "type": "string",
-                "description": "Nome ou parte do nome do arquivo a ser buscado (ex: relatório, main.py).",
+                "description": "Nome do arquivo a ser buscado (ex: relatorio, main.py).",
             },
             "folder": {
                 "type": "string",
-                "description": "Caminho da pasta onde a busca deve ser realizada. Se não for especificado, a busca será feita na pasta home (~).",
+                "description": "Subpasta onde buscar (ex: Downloads). Padrão é ~.",
             },
         },
         "required": ["query"],
@@ -33,7 +33,7 @@ class FileSearchTool(BaseTool):
     def execute(self, query: str, folder: str | None = None, **kwargs: Any) -> str:
         base_dir = os.path.expanduser("~")
         if folder:
-            base_dir = os.path.expanduser(base_dir, folder)
+            base_dir = os.path.join(base_dir, folder)
 
         if not os.path.exists(base_dir):
             return f"Diretório '{base_dir}' não encontrado."
@@ -45,14 +45,14 @@ class FileSearchTool(BaseTool):
                 out = subprocess.check_output(cmd, text=True, stderr=subprocess.DEVNULL).strip()
 
             except Exception:
-                cmd = ["find", base_dir, "--name", f"*{query}*", "-not", "-path", "*/.*"]
+                cmd = ["find", base_dir, "-name", f"*{query}*", "-not", "-path", "*/.*"]
                 out = subprocess.check_output(cmd, text=True, stderr=subprocess.DEVNULL).strip()
 
             if not out:
                 return f"Nenhum arquivo encontrado para a busca '{query}' em {base_dir}."
 
-            lines = out.split("\n")[:10]  # limite de resutlados para evitar excesso de informação
-            return f"Resultados encontrados ({len(lines)}:\n" + "\n".join(lines)
+            lines = out.split("\n")[:10]
+            return f"Resultados encontrados ({len(lines)}):\n" + "\n".join(lines)
 
         except Exception as e:
-            return f"Erro ao buscar arquivos: {str(e)}"
+            return f"Erro ao buscar arquivos: {e}"
