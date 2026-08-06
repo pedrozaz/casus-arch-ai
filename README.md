@@ -2,7 +2,6 @@
 
 Assistente de IA 100% local e offline para Arch Linux com entrada por voz e fala neural.
 
-[![CI](https://github.com/pedroza/casus-arch-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/pedroza/casus-arch-ai/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ---
