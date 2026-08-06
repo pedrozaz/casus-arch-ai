@@ -15,7 +15,7 @@ class MediaControlTool(BaseTool):
         "Permite dar play, pause, avançar na faixa, voltar a faixa e "
         "consultar o status atual da reprodução. "
     )
-    paramaters = {
+    parameters = {
         "type": "object",
         "properties": {
             "action": {
